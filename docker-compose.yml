@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:14
+    environment:
+      POSTGRES_DB: gasmeter
+      POSTGRES_USER: gasmeter
+      POSTGRES_PASSWORD: gasmeter
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  web:
+    build: ./backend
+    command: sh -c "python manage.py migrate --noinput && gunicorn gasmeter.wsgi:application --bind 0.0.0.0:8000"
+    volumes:
+      - ./backend:/code
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_NAME=gasmeter
+      - DATABASE_USER=gasmeter
+      - DATABASE_PASSWORD=gasmeter
+      - DATABASE_PORT=5432
+    depends_on:
+      - db
+
+volumes:
+  db_data:
